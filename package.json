@@ -1,0 +1,21 @@
+{
+  "name": "timemark",
+  "productName": "Timemark",
+  "version": "0.1.0",
+  "description": "Desktop timesheet that watches time.log files written by the time-marking SOP and shows the time logged per day.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "author": "SHUKIYO",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test --test-reporter=spec test/",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

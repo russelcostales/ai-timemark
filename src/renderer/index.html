@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'">
+  <title>Timemark</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <!-- Branding: replace assets/logo.svg (or point this src at your own file). -->
+        <img class="brand-logo" src="assets/logo.svg" alt="">
+        <span class="brand-name">Timemark</span>
+      </div>
+
+      <div class="side-label">Menu</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-view="timesheet"><span data-icon="calendar"></span>Timesheet</button>
+        <button class="nav-item" data-view="projects"><span data-icon="folder"></span>Projects</button>
+      </nav>
+
+      <div class="side-label side-label-row">
+        <span>Projects</span>
+        <button class="icon-btn small" id="side-add" title="Add project"><span data-icon="plus"></span></button>
+      </div>
+      <div class="side-projects" id="side-projects"></div>
+
+      <div class="side-footer">
+        <button class="nav-item" id="download-sop"><span data-icon="download"></span>Download SOP</button>
+        <div class="live" id="live"><span class="live-dot"></span><span class="live-text">No logs yet</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs"><span data-icon="calendar" id="crumb-icon"></span><span id="crumb-view">Timesheet</span><span data-icon="chevron-right" class="crumb-sep"></span><span id="crumb-detail" class="crumb-current">This week</span></div>
+      </header>
+
+      <section class="view" id="view-timesheet">
+        <div class="page-head">
+          <h1>Timesheet</h1>
+          <div class="actions">
+            <div class="segmented" role="tablist">
+              <button class="seg" data-mode="calendar" title="Calendar"><span data-icon="calendar-grid"></span></button>
+              <button class="seg" data-mode="list" title="List"><span data-icon="list"></span></button>
+            </div>
+            <span class="divider"></span>
+            <button class="btn primary" data-action="add-project"><span data-icon="plus"></span>Add project</button>
+          </div>
+        </div>
+
+        <div class="week-nav">
+          <button class="week-link" id="prev-week"><span data-icon="chevron-left"></span>Last week</button>
+          <button class="week-current" id="this-week">This week</button>
+          <button class="week-link" id="next-week">Next week<span data-icon="chevron-right"></span></button>
+          <div class="week-total">Week total <strong id="week-total">0h 0m</strong></div>
+        </div>
+
+        <div class="calendar" id="calendar">
+          <div class="day-heads" id="day-heads"></div>
+          <div class="grid-scroll" id="grid-scroll">
+            <div class="grid" id="grid"></div>
+          </div>
+        </div>
+        <div class="list" id="list" hidden></div>
+
+        <div class="empty" id="empty" hidden>
+          <div class="empty-icon"><span data-icon="clock"></span></div>
+          <h2>Add your first project</h2>
+          <p>Pick a folder that holds a time.log written by the time-marking SOP. New entries appear here as they are logged.</p>
+          <div class="empty-actions">
+            <button class="btn primary" data-action="add-project"><span data-icon="plus"></span>Add project</button>
+            <button class="btn" data-action="download-sop"><span data-icon="download"></span>Download SOP</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-projects" hidden>
+        <div class="page-head">
+          <h1>Projects</h1>
+          <div class="actions">
+            <button class="btn primary" data-action="add-project"><span data-icon="plus"></span>Add project</button>
+          </div>
+        </div>
+        <div class="project-table" id="project-table"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="popover" id="palette" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="icons.js"></script>
+  <script src="format.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

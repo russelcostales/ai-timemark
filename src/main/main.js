@@ -131,6 +131,9 @@ function createWindow() {
     },
   });
   win.once('ready-to-show', () => win.show());
+  // the window only ever shows the app: a dropped file or a stray link would
+  // otherwise navigate away from it
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
   // links open in the system browser, never inside the app
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);

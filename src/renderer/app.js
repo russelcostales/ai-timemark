@@ -98,6 +98,7 @@ function render() {
   renderNav();
   renderSidebar();
   if (state.view === 'timesheet') renderTimesheet();
+  else if ($('project-table').contains(document.activeElement)) state.projectsStale = true; // keep an edit in progress
   else renderProjects();
   applyIcons();
 }
@@ -320,11 +321,12 @@ function renderProjects() {
     });
     name.addEventListener('blur', async () => {
       const value = name.value.trim();
-      if (!value) { name.value = project.name; return; }
-      if (value !== project.name) {
-        await api.updateProject(project.id, { name: value });
-        await refresh();
-      }
+      if (!value) name.value = project.name;
+      else if (value !== project.name) await api.updateProject(project.id, { name: value });
+      else if (!state.projectsStale) return;
+      // a live update skipped while editing is applied now
+      state.projectsStale = false;
+      await refresh();
     });
     row.querySelector('.p-folder').addEventListener('click', () => api.revealProject(project.id));
     row.querySelector('.danger').addEventListener('click', async () => {

@@ -8,6 +8,7 @@ A desktop timesheet for AI-assisted work. Timemark watches the `time.log` files 
 
 - Watches any number of project folders. Each folder's `time.log` becomes a colored project.
 - Shows new entries live while it runs, in a week calendar or a list grouped by day, with day, week and project totals.
+- Totals switch between **Elapsed** (the default: overlapping sessions count once, so it is clock time) and **Logged** (every session counts in full, even when sessions overlap).
 - Keeps every entry it reads in a local SQLite database, so your history survives if a log is deleted, truncated or replaced.
 - Ships the time-marking SOP and its script as a download, so any project can start logging.
 

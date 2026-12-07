@@ -55,6 +55,10 @@
           <button class="week-link" id="prev-week"><span data-icon="chevron-left"></span>Last week</button>
           <button class="week-current" id="this-week">This week</button>
           <button class="week-link" id="next-week">Next week<span data-icon="chevron-right"></span></button>
+          <div class="totals" role="radiogroup" aria-label="How totals count overlapping sessions">
+            <button class="totals-opt" data-totals="elapsed" title="Overlapping sessions count once: clock time spent">Elapsed</button>
+            <button class="totals-opt" data-totals="logged" title="Every session counts in full, even when sessions overlap">Logged</button>
+          </div>
           <div class="week-total">Week total <strong id="week-total">0h 0m</strong></div>
         </div>
 

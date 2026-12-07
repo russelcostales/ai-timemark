@@ -107,7 +107,30 @@
     return blocks;
   }
 
-  const api = { duration, clock, isoDate, addDays, weekStart, dayLabel, weekRange, minutesOfDay, layoutDay };
+  // Clock time covered by the sessions: overlapping time counts once.
+  function elapsed(sessions) {
+    const spans = sessions
+      .map((s) => {
+        const from = Date.parse(`${s.date}T00:00:00Z`) / 60000 + minutesOfDay(s.start);
+        return [from, from + s.minutes];
+      })
+      .sort((a, b) => a[0] - b[0]);
+    let total = 0;
+    let end = -Infinity;
+    for (const [from, to] of spans) {
+      if (to <= end) continue;
+      total += to - Math.max(from, end);
+      end = to;
+    }
+    return total;
+  }
+
+  // Time logged by the sessions: overlapping time counts once per session.
+  function logged(sessions) {
+    return sessions.reduce((total, s) => total + s.minutes, 0);
+  }
+
+  const api = { duration, elapsed, logged, clock, isoDate, addDays, weekStart, dayLabel, weekRange, minutesOfDay, layoutDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.fmt = api;
 }(this));

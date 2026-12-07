@@ -13,10 +13,12 @@ const $ = (id) => document.getElementById(id);
 const state = {
   view: 'timesheet',
   mode: load('mode', 'calendar'),
+  totals: load('totals', 'elapsed'), // elapsed: overlaps count once; logged: every session summed
   hidden: new Set(load('hidden', [])),
   week: fmt.weekStart(today()),
   projects: [],
   sessions: [],
+  allSessions: [], // every stored session, for the projects page totals
   scrolledWeek: null,
 };
 
@@ -72,16 +74,21 @@ function visibleSessions() {
 }
 
 function sum(sessions) {
-  return sessions.reduce((total, s) => total + s.minutes, 0);
+  return state.totals === 'logged' ? fmt.logged(sessions) : fmt.elapsed(sessions);
 }
 
 // ---------- data ----------
 
 async function refresh() {
   const to = fmt.addDays(state.week, 6);
-  const [projects, sessions] = await Promise.all([api.listProjects(), api.sessions(state.week, to)]);
+  const [projects, sessions, allSessions] = await Promise.all([
+    api.listProjects(),
+    api.sessions(state.week, to),
+    state.view === 'projects' ? api.sessions('0000-01-01', '9999-12-31') : [],
+  ]);
   state.projects = projects;
   state.sessions = sessions;
+  state.allSessions = allSessions;
   render();
 }
 
@@ -157,6 +164,7 @@ function renderTimesheet() {
   $('empty').hidden = !empty;
   $('this-week').textContent = weekTitle();
   for (const seg of document.querySelectorAll('.seg')) seg.classList.toggle('active', seg.dataset.mode === state.mode);
+  for (const opt of document.querySelectorAll('.totals-opt')) opt.classList.toggle('active', opt.dataset.totals === state.totals);
   $('calendar').hidden = state.mode !== 'calendar';
   $('list').hidden = state.mode !== 'list';
 
@@ -284,7 +292,7 @@ function renderProjects() {
   table.innerHTML = '';
   table.append(el(`
     <div class="p-row head">
-      <span></span><span>Name</span><span>Folder</span><span>Status</span><span>Entries</span><span>Total</span><span></span>
+      <span></span><span>Name</span><span>Folder</span><span>Status</span><span>Entries</span><span>${state.totals === 'logged' ? 'Logged' : 'Elapsed'}</span><span></span>
     </div>`));
   if (!state.projects.length) {
     table.append(el('<div class="table-empty">Add a folder that holds a time.log to start tracking.</div>'));
@@ -300,7 +308,7 @@ function renderProjects() {
         <button class="p-folder" title="${esc(project.logPath)}"><span>&lrm;${esc(project.folder)}&lrm;</span><span data-icon="external"></span></button>
         <span class="status ${status}" title="${esc(message || project.logPath)}">${statusText}</span>
         <span class="num">${project.entries}</span>
-        <span class="num">${fmt.duration(project.minutes)}</span>
+        <span class="num">${fmt.duration(sum(state.allSessions.filter((s) => s.projectId === project.id)))}</span>
         <span class="p-actions"><button class="icon-btn danger" title="Remove project"><span data-icon="trash"></span></button></span>
       </div>`);
     row.querySelector('.swatch').style.setProperty('--c', project.color);
@@ -410,13 +418,20 @@ function goWeek(week) {
 function bind() {
   document.body.classList.add(`platform-${api.platform}`);
   for (const item of document.querySelectorAll('.nav-item[data-view]')) {
-    item.addEventListener('click', () => { state.view = item.dataset.view; render(); });
+    item.addEventListener('click', () => { state.view = item.dataset.view; refresh(); });
   }
   for (const seg of document.querySelectorAll('.seg')) {
     seg.addEventListener('click', () => {
       state.mode = seg.dataset.mode;
       save('mode', state.mode);
       state.scrolledWeek = null;
+      render();
+    });
+  }
+  for (const opt of document.querySelectorAll('.totals-opt')) {
+    opt.addEventListener('click', () => {
+      state.totals = opt.dataset.totals;
+      save('totals', state.totals);
       render();
     });
   }

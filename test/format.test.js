@@ -62,3 +62,16 @@ test('a block widens into free lanes to its right', () => {
   const blocks = fmt.layoutDay([s('09:00:00', 60), s('09:00:00', 60), s('09:30:00', 60), s('10:00:00', 30)], 60, 20);
   assert.deepEqual(blocks.map((x) => [x.lane, x.span]), [[0, 1], [1, 1], [2, 1], [0, 2]]);
 });
+
+test('elapsed counts overlapping time once; logged sums every session', () => {
+  const s = (start, minutes, date = '2026-12-07') => ({ date, start, minutes });
+  const day = [s('09:00:00', 60), s('09:30:00', 60), s('09:45:00', 10), s('12:00:00', 30)];
+  assert.equal(fmt.elapsed(day), 120);
+  assert.equal(fmt.logged(day), 160);
+  assert.equal(fmt.elapsed([]), 0);
+});
+
+test('elapsed merges a session past midnight with one on the next day', () => {
+  const s = (date, start, minutes) => ({ date, start, minutes });
+  assert.equal(fmt.elapsed([s('2026-12-07', '23:30:00', 60), s('2026-12-08', '00:00:00', 60)]), 90);
+});

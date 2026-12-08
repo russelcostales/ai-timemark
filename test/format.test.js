@@ -81,3 +81,34 @@ test('the current week follows a rollover into a new week; other weeks stay', ()
   assert.equal(fmt.rolloverWeek('2026-12-07', '2026-12-08', '2026-12-09'), '2026-12-07');
   assert.equal(fmt.rolloverWeek('2026-11-30', '2026-12-13', '2026-12-14'), '2026-11-30');
 });
+
+test('groupRuns joins a project\'s back-to-back sessions and keeps gaps apart', () => {
+  const s = (projectId, start, minutes, note) => ({ projectId, date: '2026-12-07', start, minutes, note, end: '' });
+  const runs = fmt.groupRuns([
+    s(1, '09:00:00', 2, 'a'),
+    s(1, '09:04:00', 1, 'b'), // 2 min after a: same run
+    s(2, '09:05:00', 3, 'other project'), // its own run
+    s(1, '09:09:00', 0.5, 'c'), // 4 min after b: same run, though project 2 sits between
+    s(1, '09:30:00', 2, 'd'), // 20.5 min gap: new run
+  ], 5);
+  assert.deepEqual(runs.map((r) => [r.projectId, r.start, r.minutes, r.note, r.entries.length]), [
+    [1, '09:00:00', 9.5, 'c', 3],
+    [2, '09:05:00', 3, 'other project', 1],
+    [1, '09:30:00', 2, 'd', 1],
+  ]);
+});
+
+test('a run spans to the latest end, not the last start', () => {
+  const s = (start, minutes, end) => ({ projectId: 1, date: '2026-12-07', start, minutes, end, note: start });
+  const [run] = fmt.groupRuns([s('10:00:00', 30, '10:30:00'), s('10:05:00', 2, '10:07:00')], 5);
+  assert.equal(run.minutes, 30);
+  assert.equal(run.end, '10:30:00');
+});
+
+test('a short block stops above the next block instead of running under it', () => {
+  const s = (start, minutes) => ({ start, minutes });
+  const [early, next] = fmt.layoutDay([s('03:25:00', 1), s('03:34:00', 30)], 64, 24);
+  assert.equal(early.top + early.height, next.top - 2);
+  const [alone] = fmt.layoutDay([s('03:25:00', 1)], 64, 24);
+  assert.equal(alone.height, 24);
+});

@@ -6,6 +6,9 @@ const api = window.timemark;
 const HOUR_PX = 64;
 const MIN_BLOCK_PX = 24;
 const COMPACT_PX = 44;
+const TINY_PX = 20;
+const RUN_GAP_MIN = 5; // sessions this close together draw as one run
+const TOOLTIP_ROWS = 12;
 const PALETTE = ['#8b5cf6', '#3b82f6', '#ec4899', '#14b8a6', '#f59e0b', '#22c55e', '#f97316', '#06b6d4'];
 
 const $ = (id) => document.getElementById(id);
@@ -204,7 +207,8 @@ function renderCalendar(days, byDay) {
 
   for (const day of days) {
     const col = el(`<div class="day-col${day === now ? ' today' : ''}" data-day="${day}"></div>`);
-    for (const block of fmt.layoutDay(byDay.get(day), HOUR_PX, MIN_BLOCK_PX)) col.append(blockNode(block));
+    const runs = fmt.groupRuns(byDay.get(day), RUN_GAP_MIN);
+    for (const block of fmt.layoutDay(runs, HOUR_PX, MIN_BLOCK_PX)) col.append(blockNode(block));
     grid.append(col);
   }
   placeNowLine();
@@ -220,11 +224,15 @@ function renderCalendar(days, byDay) {
 
 function blockNode({ session, top, height, lane, lanes, span }) {
   const compact = height < COMPACT_PX;
+  const tiny = height < TINY_PX; // too short for text: the bar alone, details on hover
   const lane100 = 100 / lanes;
+  const count = session.entries.length;
+  const more = count > 1 ? `<span class="b-count">+${count - 1}</span>` : '';
+  const responses = count > 1 ? ` · ${count} responses` : '';
   const node = el(`
-    <div class="block${compact ? ' compact' : ''}">
-      <div class="b-top"><span class="b-note">${esc(session.note)}</span><span class="b-dur">${fmt.duration(session.minutes)}</span></div>
-      <div class="b-meta">${esc(session.project)} · ${fmt.clock(session.start)} – ${fmt.clock(session.end)}</div>
+    <div class="block${compact ? ' compact' : ''}${tiny ? ' tiny' : ''}">
+      <div class="b-top"><span class="b-note">${esc(session.note)}</span>${more}<span class="b-dur">${fmt.duration(sum(session.entries))}</span></div>
+      <div class="b-meta">${esc(session.project)} · ${fmt.clock(session.start)} – ${fmt.clock(session.end)}${responses}</div>
     </div>`, {
     '--c': session.color,
     top: `${top + 8}px`,
@@ -344,13 +352,30 @@ function renderProjects() {
 
 function showTooltip(session, event) {
   const label = fmt.dayLabel(session.date);
+  const entries = session.entries || [session];
   const tip = $('tooltip');
-  tip.innerHTML = `
-    <div class="t-note">${esc(session.note)}</div>
-    <div class="t-meta">
-      <span class="chip"><span class="dot"></span>${esc(session.project)}</span>
-      <span>${label.day} ${label.date} · ${fmt.clock(session.start)} – ${fmt.clock(session.end)} · ${fmt.duration(session.minutes)}</span>
-    </div>`;
+  const when = `${label.day} ${label.date} · ${fmt.clock(session.start)} – ${fmt.clock(session.end)} · ${fmt.duration(sum(entries))}`;
+  if (entries.length === 1) {
+    tip.innerHTML = `
+      <div class="t-note">${esc(session.note)}</div>
+      <div class="t-meta">
+        <span class="chip"><span class="dot"></span>${esc(session.project)}</span>
+        <span>${when}</span>
+      </div>`;
+  } else {
+    // a run: newest first, like the list view
+    const shown = [...entries].reverse().slice(0, TOOLTIP_ROWS);
+    const hidden = entries.length - shown.length;
+    tip.innerHTML = `
+      <div class="t-meta">
+        <span class="chip"><span class="dot"></span>${esc(session.project)}</span>
+        <span>${when} · ${entries.length} responses</span>
+      </div>
+      <div class="t-runs">
+        ${shown.map((e) => `<div class="t-run"><span class="t-time">${fmt.clock(e.start)}</span><span class="t-run-note">${esc(e.note)}</span><span class="t-dur">${fmt.duration(e.minutes)}</span></div>`).join('')}
+        ${hidden ? `<div class="t-more">${hidden} earlier</div>` : ''}
+      </div>`;
+  }
   const chip = tip.querySelector('.chip');
   chip.style.setProperty('--c', session.color);
   chip.style.alignSelf = 'flex-start';

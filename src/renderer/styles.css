@@ -311,7 +311,8 @@ h1 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
 
 /* narrow blocks keep the note and drop the duration (it is in the tooltip) */
 @container (max-width: 120px) {
-  .block .b-dur { display: none; }
+  .block .b-count { flex: none; color: var(--text-2); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.block .b-dur { display: none; }
 }
 
 .block::before { content: ''; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 3px; border-radius: 3px; background: var(--c); }
@@ -323,6 +324,9 @@ h1 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
 .block.compact { flex-direction: row; align-items: center; padding-top: 0; padding-bottom: 0; }
 .block.compact .b-top { flex: 1; }
 .block.compact .b-meta { display: none; }
+.block.tiny { padding: 0; }
+.block.tiny .b-top { display: none; }
+.block.tiny::before { top: 1px; bottom: 1px; }
 
 .now-line { position: absolute; left: -4px; right: 0; height: 2px; background: var(--accent); z-index: 3; pointer-events: none; }
 .now-line::before { content: ''; position: absolute; left: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
@@ -439,6 +443,12 @@ h1 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
   pointer-events: none;
 }
 
+.tooltip:has(.t-runs) { max-width: 380px; width: 380px; }
+.tooltip .t-runs { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--surface-3); }
+.tooltip .t-run { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; font-size: 12px; }
+.tooltip .t-time, .tooltip .t-dur { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tooltip .t-run-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tooltip .t-more { color: var(--muted); font-size: 12px; }
 .tooltip .t-note { font-weight: 500; line-height: 1.45; margin-bottom: 8px; user-select: text; }
 .tooltip .t-meta { display: flex; flex-direction: column; gap: 4px; color: var(--text-2); font-size: 12px; }
 

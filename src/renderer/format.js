@@ -104,7 +104,49 @@
       clusterEnd = Math.max(clusterEnd, block.to);
     }
     if (cluster.length) finish();
+
+    // The minimum height must not run into the next block below in the same
+    // columns: cap each block at the space before it, leaving a 2px gap.
+    const across = (b) => [b.lane / b.lanes, (b.lane + b.span) / b.lanes];
+    for (const block of blocks) {
+      const [l, r] = across(block);
+      const below = blocks.filter((o) => o.top > block.top && across(o)[0] < r && l < across(o)[1]);
+      if (!below.length) continue;
+      const room = Math.min(...below.map((o) => o.top)) - block.top - 2;
+      block.height = Math.max(Math.min(block.height, room), 4);
+    }
     return blocks;
+  }
+
+  // Joins one day's back-to-back sessions of a project into runs: a session
+  // that starts within gapMinutes of the run's end extends it. Agent work is
+  // many short responses; drawn one by one they stack into an unreadable pile.
+  // A run keeps the first session's fields, spans first start to last end,
+  // shows the latest note, and lists its sessions in `entries`.
+  function groupRuns(sessions, gapMinutes) {
+    const open = new Map(); // project id -> its current run
+    const runs = [];
+    const byStart = [...sessions].sort((a, b) => minutesOfDay(a.start) - minutesOfDay(b.start));
+    for (const s of byStart) {
+      const from = minutesOfDay(s.start);
+      const to = from + s.minutes;
+      const run = open.get(s.projectId);
+      if (run && from - run.to <= gapMinutes) {
+        run.entries.push(s);
+        if (to > run.to) Object.assign(run, { to, end: s.end });
+      } else {
+        const fresh = { entries: [s], from, to, end: s.end };
+        open.set(s.projectId, fresh);
+        runs.push(fresh);
+      }
+    }
+    return runs.map(({ entries, from, to, end }) => ({
+      ...entries[0],
+      end,
+      minutes: to - from,
+      note: entries[entries.length - 1].note,
+      entries,
+    }));
   }
 
   // The week to show after the day changes from `before` to `after`: a view on
@@ -136,7 +178,7 @@
     return sessions.reduce((total, s) => total + s.minutes, 0);
   }
 
-  const api = { duration, elapsed, logged, rolloverWeek, clock, isoDate, addDays, weekStart, dayLabel, weekRange, minutesOfDay, layoutDay };
+  const api = { duration, elapsed, logged, groupRuns, rolloverWeek, clock, isoDate, addDays, weekStart, dayLabel, weekRange, minutesOfDay, layoutDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.fmt = api;
 }(this));

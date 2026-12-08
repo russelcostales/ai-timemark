@@ -33,7 +33,7 @@ npm run dist
 
 1. In Timemark, click **Download SOP** and choose your SOP folder. It writes `time-marking.md` and `time_mark.py`.
 2. Set `ZONE` in `time_mark.py` to your time zone, and replace `<absolute path>` in `time-marking.md` with the script's real path.
-3. Link the SOP from your own SOP index so every chat reads it first.
+3. Link the SOP from your own SOP index, and add the [guard](#guard) to your agent's instructions.
 4. In Timemark, click **Add project** and pick the folder that holds `time.log`.
 
 The agent then marks every response:
@@ -50,6 +50,23 @@ Each response appends one line:
 ```
 
 The fields are date, start, end, minutes, the day's running total, and the note, which is the rest of the line. `end` refuses an empty note and keeps the start, so it can be run again. A response that runs past midnight ends on the next day.
+
+### Guard
+
+An SOP is only read once the agent is already working, so by then it has usually planned and read files before the start mark. The start is then logged late. The start mark has to sit in the instructions the agent reads before its first step:
+
+| Agent | Put the guard in |
+| --- | --- |
+| Claude (Projects) | Project instructions |
+| Claude Code | `CLAUDE.md` |
+| Codex, other agents | `AGENTS.md` |
+| Cursor | `.cursor/rules` |
+
+Copy it and replace the paths:
+
+```
+MANDATORY GUARD: Immediately run python3 /path/to/time_mark.py start upon receiving every user request. This is a blocking prerequisite. Do not reason, plan, investigate, read files, delegate, or run any other tool beforehand. Do not include the start marker in a plan; run it before planning. Immediately display the returned start time to the user, then read /path/to/your/sop/index.md and proceed. If the marker fails, stop. When finished, run python3 /path/to/time_mark.py end "<what was worked on>" and display its returned time as the final line of the response.
+```
 
 ## Branding
 

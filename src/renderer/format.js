@@ -107,6 +107,12 @@
     return blocks;
   }
 
+  // The week to show after the day changes from `before` to `after`: a view on
+  // the current week follows it into the next one; any other week stays.
+  function rolloverWeek(week, before, after) {
+    return week === weekStart(before) ? weekStart(after) : week;
+  }
+
   // Clock time covered by the sessions: overlapping time counts once.
   function elapsed(sessions) {
     const spans = sessions
@@ -130,7 +136,7 @@
     return sessions.reduce((total, s) => total + s.minutes, 0);
   }
 
-  const api = { duration, elapsed, logged, clock, isoDate, addDays, weekStart, dayLabel, weekRange, minutesOfDay, layoutDay };
+  const api = { duration, elapsed, logged, rolloverWeek, clock, isoDate, addDays, weekStart, dayLabel, weekRange, minutesOfDay, layoutDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.fmt = api;
 }(this));

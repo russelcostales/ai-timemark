@@ -455,7 +455,11 @@ function bind() {
   // keep the now line moving, and roll over to a new day while left open
   let day = today();
   setInterval(() => {
-    if (today() !== day) { day = today(); refresh(); } else if (state.view === 'timesheet') placeNowLine();
+    if (today() !== day) {
+      state.week = fmt.rolloverWeek(state.week, day, today());
+      day = today();
+      refresh();
+    } else if (state.view === 'timesheet') placeNowLine();
   }, 30000);
 }
 

@@ -75,3 +75,9 @@ test('elapsed merges a session past midnight with one on the next day', () => {
   const s = (date, start, minutes) => ({ date, start, minutes });
   assert.equal(fmt.elapsed([s('2026-12-07', '23:30:00', 60), s('2026-12-08', '00:00:00', 60)]), 90);
 });
+
+test('the current week follows a rollover into a new week; other weeks stay', () => {
+  assert.equal(fmt.rolloverWeek('2026-12-07', '2026-12-13', '2026-12-14'), '2026-12-14');
+  assert.equal(fmt.rolloverWeek('2026-12-07', '2026-12-08', '2026-12-09'), '2026-12-07');
+  assert.equal(fmt.rolloverWeek('2026-11-30', '2026-12-13', '2026-12-14'), '2026-11-30');
+});
